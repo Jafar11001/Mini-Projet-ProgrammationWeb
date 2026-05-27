@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Assistant de conduite</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        
+body {
+
+    
+    margin: 0;
+    background-color: #f2f2f2;
+
+}
+
+header,
+footer {
+
+    background-color: #333;
+    color: white;
+    text-align: center;
+    padding: 15px;
+
+}
+
+main {
+
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+
+}
+
+form {
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    width: 45vw;
+
+    background-color: white;
+
+    padding: 20px;
+
+    border-radius: 10px;
+
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+
+}
+
+input,
+select,
+textarea,
+button {
+
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid gray;
+
+}
+
+button {
+
+    background-color: #444;
+    color: white;
+    cursor: pointer;
+
+}
+
+button:hover {
+
+    background-color: darkgray;
+
+}
+
+.bilan {
+
+    padding: 20px;
+
+}
+
+.table-container {
+
+    overflow-x: auto;
+
+}
+
+table {
+
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+
+}
+
+th,
+td {
+
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+
+}
+
+th {
+
+    background-color: #ddd;
+
+}
+
+ul li{
+    list-style:upper-roman;
+}
+/*Responsive pour mobile*/
+
+@media screen and (max-width: 768px) {
+
+    form {
+
+        width: 90vw;
+
+    }
+
+    table {
+
+        font-size: 14px;
+
+    }
+
+    button {
+
+        width: 100%;
+
+    }
+
+}
+    </style>
+
+    <script>
+  
+
+function afficherDateHeure() {
+
+    const maintenant = new Date();
+
+    document.getElementById(
+        "dateHeure"
+    ).innerHTML =
+        maintenant.toLocaleString("fr-FR");
+
+}
+
+
+
+
+        //JSON
+
+        const meteo = [
+            { id: 1, condition: "Soleillé" },
+            { id: 2, condition: "Nuageux" },
+            { id: 3, condition: "Pluvieux" },
+            { id: 4, condition: "Neigeux" }
+        ];
+
+        const temps = [
+            { id: 1, temps: "Matin" },
+            { id: 2, temps: "Midi" },
+            { id: 3, temps: "Soir" }
+        ];
+
+        const traffic = [
+            { id: 1, traffic: "Faible" },
+            { id: 2, traffic: "Modéré" },
+            { id: 3, traffic: "Important" }
+        ];
+
+        const visibilite = [
+            { id: 1, visibilite: "Faible" },
+            { id: 2, visibilite: "Moyenne" },
+            { id: 3, visibilite: "Bonne" }
+        ];
+
+        const pratique = [
+            { id: 1, pratique: "Parking" },
+            { id: 2, pratique: "Ville" },
+            { id: 3, pratique: "Autoroute" }
+        ];
+
+        //Select dynamique
+
+        function remplirSelect(idSelect, tableau, cleTexte) {
+
+            const select =
+                document.getElementById(idSelect);
+
+            select.innerHTML =
+                `<option value="">
+                    -- Choisissez --
+                </option>`;
+
+            tableau.forEach(element => {
+
+                select.insertAdjacentHTML(
+                    "beforeend",
+
+                    `<option value="${element.id}">
+                        ${element[cleTexte]}
+                    </option>`
+                );
+
+            });
+
+        }
+
+        //Remplissage
+
+        document.onreadystatechange = function () {
+
+            if (document.readyState === "complete") {
+
+                afficherDateHeure();
+
+                setInterval(
+                afficherDateHeure,
+                1000
+                );
+
+                remplirSelect(
+                    "meteo",
+                    meteo,
+                    "condition"
+                );
+
+                remplirSelect(
+                    "temps",
+                    temps,
+                    "temps"
+                );
+
+                remplirSelect(
+                    "traffic",
+                    traffic,
+                    "traffic"
+                );
+
+                remplirSelect(
+                    "visibilite",
+                    visibilite,
+                    "visibilite"
+                );
+
+                remplirSelect(
+                    "pratique",
+                    pratique,
+                    "pratique"
+                );
+
+                afficherBilan();
+
+            }
+
+        };
+
+        //sauvegarder
+
+        function recupererExperiences() {
+
+            return JSON.parse(
+                localStorage.getItem("experiences")
+            ) || [];
+
+        }
+
+        function sauvegarderExperiences(data) {
+
+            localStorage.setItem(
+                "experiences",
+                JSON.stringify(data)
+            );
+
+        }
+
+        //Ajouter experience
+
+        function enregistrerExperience() {
+
+            let experiences =
+                recupererExperiences();
+
+            let nouvelId = 1;
+
+            if (experiences.length > 0) {
+
+                nouvelId =
+                    experiences[
+                        experiences.length - 1
+                    ].id + 1;
+
+            }
+
+            const experience = {
+
+                id: nouvelId,
+
+                date:
+                    document.getElementById("date").value,
+
+                heure_depart:
+                    document.getElementById(
+                        "heure_depart"
+                    ).value,
+
+                heure_arrivee:
+                    document.getElementById(
+                        "heure_arrivee"
+                    ).value,
+
+                distance_en_km:
+                    Number(
+                        document.getElementById(
+                            "distance"
+                        ).value
+                    ),
+
+                id_meteo:
+                    Number(
+                        document.getElementById(
+                            "meteo"
+                        ).value
+                    ),
+
+                id_temps:
+                    Number(
+                        document.getElementById(
+                            "temps"
+                        ).value
+                    ),
+
+                id_traffic:
+                    Number(
+                        document.getElementById(
+                            "traffic"
+                        ).value
+                    ),
+
+                id_visibilite:
+                    Number(
+                        document.getElementById(
+                            "visibilite"
+                        ).value
+                    ),
+
+                id_pratique:
+                    Number(
+                        document.getElementById(
+                            "pratique"
+                        ).value
+                    ),
+
+                commentaire:
+                    document.getElementById(
+                        "commentaire"
+                    ).value
+            };
+
+            experiences.push(experience);
+
+            sauvegarderExperiences(experiences);
+
+            afficherBilan();
+
+            document
+                .getElementById("formulaire")
+                .reset();
+
+        }
+
+        //Supprimer
+
+        function supprimerExperience(id) {
+
+            let experiences =
+                recupererExperiences();
+
+            experiences =
+                experiences.filter(
+                    exp => exp.id !== id
+                );
+
+            sauvegarderExperiences(experiences);
+
+            afficherBilan();
+
+        }
+
+        //Modifie
+
+        function modifierExperience(id) {
+
+            const experiences =
+                recupererExperiences();
+
+            const exp =
+                experiences.find(
+                    element => element.id === id
+                );
+
+            if (!exp) {
+                return;
+            }
+
+            document.getElementById("date").value =
+                exp.date;
+
+            document.getElementById(
+                "heure_depart"
+            ).value =
+                exp.heure_depart;
+
+            document.getElementById(
+                "heure_arrivee"
+            ).value =
+                exp.heure_arrivee;
+
+            document.getElementById(
+                "distance"
+            ).value =
+                exp.distance_en_km;
+
+            document.getElementById(
+                "meteo"
+            ).value =
+                exp.id_meteo;
+
+            document.getElementById(
+                "temps"
+            ).value =
+                exp.id_temps;
+
+            document.getElementById(
+                "traffic"
+            ).value =
+                exp.id_traffic;
+
+            document.getElementById(
+                "visibilite"
+            ).value =
+                exp.id_visibilite;
+
+            document.getElementById(
+                "pratique"
+            ).value =
+                exp.id_pratique;
+
+            document.getElementById(
+                "commentaire"
+            ).value =
+                exp.commentaire;
+
+            supprimerExperience(id);
+
+        }
+
+        //Outils
+
+        function trouverTexte(
+            tableau,
+            id,
+            cle
+        ) {
+
+            const element =
+                tableau.find(
+                    item => item.id === id
+                );
+
+            if (element) {
+                return element[cle];
+            }
+
+            return "Inconnu";
+
+        }
+
+        //bilan
+
+        function afficherBilan() {
+
+            const experiences =
+                recupererExperiences();
+
+            /*Distance totale*/
+
+            let distanceTotale = 0;
+
+            experiences.forEach(exp => {
+
+                distanceTotale +=
+                    exp.distance_en_km;
+
+            });
+
+            document.getElementById(
+                "distanceTotale"
+            ).innerHTML =
+                `${(distanceTotale)} km`;
+
+            //tableau
+
+            let html = "";
+
+            experiences.forEach(exp => {
+
+                html += `
+
+                <tr>
+
+                    <td>${exp.id}</td>
+
+                    <td>${exp.date}</td>
+
+                    <td>${exp.heure_depart}</td>
+
+                    <td>${exp.heure_arrivee}</td>
+
+                    <td>${exp.distance_en_km} km</td>
+
+                    <td>
+                        ${trouverTexte(
+                    meteo,
+                    exp.id_meteo,
+                    "condition"
+                )}
+                    </td>
+
+                    <td>
+                        ${trouverTexte(
+                    temps,
+                    exp.id_temps,
+                    "temps"
+                )}
+                    </td>
+                    
+                    <td>
+                        ${trouverTexte(
+                    traffic,
+                    exp.id_traffic,
+                    "traffic"
+                )}
+                    </td>
+                
+                    <td>
+                        ${trouverTexte(
+                    visibilite,
+                    exp.id_visibilite,
+                    "visibilite"
+                )}
+                    </td>
+                    
+                    <td>
+                        ${trouverTexte(
+                    pratique,
+                    exp.id_pratique,
+                    "pratique"
+                )}
+                    </td>
+
+                    <td>${exp.commentaire}</td>
+                    <td>
+
+                        <button
+                            onclick="modifierExperience(${exp.id})">
+
+                            Modifier
+
+                        </button>
+
+                        <button
+                            onclick="supprimerExperience(${exp.id})">
+
+                            Supprimer
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                `;
+
+            });
+
+            document.getElementById(
+                "tableauExperiences"
+            ).innerHTML = html;
+
+            //Meteo
+
+            let statsHTML = "";
+
+            meteo.forEach(condition => {
+
+                let compteur = 0;
+
+                experiences.forEach(exp => {
+
+                    if (
+                        exp.id_meteo === condition.id
+                    ) {
+
+                        compteur++;
+
+                    }
+
+                });
+
+                statsHTML += `
+
+                <li>
+                    ${condition.condition} :
+                    ${compteur} expérience(s)
+                </li>
+
+                `;
+
+            });
+
+            document.getElementById(
+                "statsMeteo"
+            ).innerHTML = statsHTML;
+
+        }
+
+    </script>
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>
+            Assistant de conduite
+        </h1>
+
+    </header>
+
+    <main>
+
+        <form id="formulaire">
+
+            <label>Date :</label>
+
+            <input type="date" id="date" required>
+
+            <label>Heure de départ :</label>
+
+            <input type="time" id="heure_depart" required>
+
+            <label>Heure d'arrivée :</label>
+
+            <input type="time" id="heure_arrivee" required>
+
+            <label>Distance :</label>
+
+            <input type="number" id="distance" min="0" required>
+
+            <label>Météo :</label>
+
+            <select id="meteo" required>
+            </select>
+
+            <label>Moment :</label>
+
+            <select id="temps" required>
+            </select>
+
+            <label>Traffic :</label>
+
+            <select id="traffic" required>
+            </select>
+
+            <label>Visibilité :</label>
+
+            <select id="visibilite" required>
+            </select>
+
+            <label>Pratique :</label>
+
+            <select id="pratique" required>
+            </select>
+
+            <label>Commentaire :</label>
+
+            <textarea id="commentaire" rows="5">
+            </textarea>
+
+            <button type="button" onclick="enregistrerExperience()">
+
+                Enregistrer
+
+            </button>
+
+        </form>
+
+    </main>
+
+
+    <section class="bilan">
+
+        <h2>
+            Bilan des expériences
+        </h2>
+
+        <p>
+
+            Distance totale :
+
+            <strong id="distanceTotale">
+                0 km
+            </strong>
+
+        </p>
+
+        <h3>
+            Statistiques météo
+        </h3>
+
+        <ul id="statsMeteo"></ul>
+
+        <h3>
+            Historique
+        </h3>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Heure de depart</th>
+                        <th>Heure d arrivée</th>
+                        <th>Distance</th>
+                        <th>Météo</th>
+                        <th>Moment</th>
+                        <th>Traffic</th>
+                        <th>Visibilité</th>
+                        <th>Pratique</th>
+                        <th>Commentaire</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tableauExperiences">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer>
+
+        <p>
+            Abdulov Jafar
+        </p>
+
+        <p id="dateHeure"></p>
+    </footer>
+
+</body>
+
+</html>
